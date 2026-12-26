@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Расписание</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4a1fd1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&display=swap">
+<style>
+@property --c1{syntax:"<color>";inherits:true;initial-value:#4a1fd1}
+@property --c2{syntax:"<color>";inherits:true;initial-value:#c2187a}
+:root{color-scheme:dark;--c1:#4a1fd1;--c2:#c2187a;transition:--c1 .8s,--c2 .8s;background:var(--c2)}
+*{box-sizing:border-box;margin:0}
+body{color:#fff;font-family:Onest,system-ui,sans-serif;max-width:480px;min-height:100vh;margin:auto;
+  padding:calc(env(safe-area-inset-top) + 32px) 20px 40px;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none}
+body::before{inset:0;background:linear-gradient(165deg,var(--c1),var(--c2))}
+body::after{width:130vmax;height:130vmax;left:-40vmax;top:-60vmax;
+  background:radial-gradient(circle,#ffd16655,transparent 38%),radial-gradient(circle at 70% 75%,#35e0ff55,transparent 32%);
+  animation:drift 14s ease-in-out infinite alternate}
+h1{font-size:36px;text-shadow:0 4px 24px #0005}
+#status{margin:6px 0 24px;min-height:1.3em}
+nav{display:grid;grid-template-columns:repeat(6,1fr);position:relative;margin-bottom:20px;background:#0003;border-radius:18px}
+nav button{background:none;border:0;color:#fff;font:600 15px Onest,system-ui;padding:14px 0;position:relative;z-index:1;transition:color .3s}
+nav button.on{color:#231050}
+#pill{position:absolute;inset:0 auto 0 0;width:calc(100%/6);background:#fff;border-radius:18px;box-shadow:0 0 24px #fff9;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+ul{padding:0}
+li{list-style:none;display:flex;gap:16px;padding:16px;margin-bottom:10px;border-radius:20px;position:relative;isolation:isolate;overflow:hidden;
+  background:#1003;border:1px solid #fff3;animation:in .4s backwards cubic-bezier(.2,.8,.2,1)}
+li::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ff7a1888,#ff2d9588);transform-origin:left;transform:scaleX(var(--p,0));transition:transform 1s;z-index:-1}
+time{color:#ffe08a;font-weight:600;width:48px;flex:none;font-variant-numeric:tabular-nums}
+b{display:block;font-weight:600}
+small{color:#ffffffd0}
+@keyframes in{from{opacity:0;transform:translateX(var(--from,24px))}}
+@keyframes drift{to{transform:translate(30vw,25vh) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<p id="status"></p>
+<nav><span id="pill"></span></nav>
+<ul id="list"></ul>
+<script>
+// ===== ТВОЁ РАСПИСАНИЕ: меняй только этот блок =====
+const BELLS = [["08:30","09:15"],["09:35","10:20"],["10:40","11:25"],["11:35","12:20"],["12:40","13:25"],["13:45","14:30"],["14:40","15:25"],["15:35","16:20"]];
+const LESSONS = [ // "Предмет|кабинет", по порядку звонков
+  ["Разговоры о важном|405","Физика|507","Английский язык|308","Алгебра|202","Практикум по математике|202","Геометрия|202"], // Пн
+  ["Химия|505","Информатика|502","Русский язык|408","Биология|504","История|405","Алгебра|202","Физкультура|104"], // Вт
+  ["Физика|507","Вероятность и статистика|202","Практикум по русскому языку|408","Литература|408","География|405","Труд (технология)|501","Практикум по математике|202"], // Ср
+  ["История|405","Алгебра|202","Биология|504","Геометрия|202","Русский язык|408","Английский язык|308","Химия|505","Россия — мои горизонты|405"], // Чт
+  ["Литература|408","ОБЗР|405","Русский язык|408","География|405","Английский язык|308","История|405","Физкультура|104"], // Пт
+  [] // Сб
+];
+// ====================================================
+const NAMES = ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+const $ = id => document.getElementById(id);
+const today = () => new Date().getDay() - 1;   // Пн = 0, Вс = -1
+const min = t => +t.slice(0,2)*60 + +t.slice(3);
+let day = Math.max(today(), 0);
+const SKY = [["#4a1fd1","#c2187a"],["#0057c2","#00806f"],["#8b17b8","#d6336c"],["#b83200","#b5176b"],["#0b6b4f","#1f54c9"],["#2b2f9e","#7b2cbf"]];
+
+["Пн","Вт","Ср","Чт","Пт","Сб"].forEach((name, i) => {
+  const btn = document.createElement("button");
+  btn.textContent = name;
+  btn.onclick = () => show(i);
+  document.querySelector("nav").append(btn);
+});
+
+function show(i) {
+  $("list").style.setProperty("--from", i >= day ? "24px" : "-24px");
+  day = i;
+  $("title").textContent = NAMES[i];
+  document.documentElement.style.setProperty("--c1", SKY[i][0]);
+  document.documentElement.style.setProperty("--c2", SKY[i][1]);
+  document.querySelector("meta[name=theme-color]").content = SKY[i][0];
+  $("pill").style.transform = `translateX(${i*100}%)`;
+  document.querySelectorAll("nav button").forEach((b, n) => b.classList.toggle("on", n === i));
+  $("list").innerHTML = LESSONS[i].map((lesson, n) => {
+    const [name, room] = lesson.split("|");
+    return `<li style="animation-delay:${n*50}ms"><time>${BELLS[n][0]}</time>
+      <div><b>${name}</b><small>Кабинет ${room}, до ${BELLS[n][1]}</small></div></li>`;
+  }).join("") || "<p>В этот день уроков нет</p>";
+  tick();
+}
+
+function tick() {
+  const d = new Date(), now = d.getHours()*60 + d.getMinutes();
+  let text = "";
+  document.querySelectorAll("li").forEach((li, n) => {
+    const [a, b] = BELLS[n].map(min);
+    const p = day === today() ? Math.min(Math.max((now-a)/(b-a), 0), 1) : 0;
+    li.style.setProperty("--p", p < 1 ? p : 0);
+    li.style.opacity = p === 1 ? .45 : "";
+    if (day === today() && !text && now < b)
+      text = now < a ? `До урока ${a-now} мин` : `До конца урока ${b-now} мин`;
+  });
+  $("status").textContent = day !== today() ? "" : text || "На сегодня уроков нет";
+}
+
+show(day);
+setInterval(tick, 10000);
+document.addEventListener("visibilitychange", tick);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>

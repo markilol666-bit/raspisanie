@@ -1,0 +1,9 @@
+{
+  "name": "Расписание",
+  "short_name": "Уроки",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#3457d5",
+  "theme_color": "#3457d5",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
